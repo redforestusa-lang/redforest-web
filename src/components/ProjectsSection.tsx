@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, ChevronLeft, ChevronRight } from "lucide-react";
+import { X, ChevronLeft, ChevronRight, RotateCw } from "lucide-react";
 
 const ease = [0.25, 0.1, 0.25, 1] as [number, number, number, number];
 
@@ -89,10 +89,14 @@ export type Project = typeof projects[0];
 
 export function Lightbox({ project, onClose }: { project: Project; onClose: () => void }) {
   const [current, setCurrent] = useState(0);
+  const [rotation, setRotation] = useState(0);
   const total = project.images.length;
+
+  useEffect(() => setRotation(0), [current]);
 
   const prev = () => setCurrent((c) => (c - 1 + total) % total);
   const next = () => setCurrent((c) => (c + 1) % total);
+  const rotate = () => setRotation((r) => (r + 90) % 360);
 
   return (
     <motion.div
@@ -108,10 +112,16 @@ export function Lightbox({ project, onClose }: { project: Project; onClose: () =
           <h3 className="text-white text-[15px] md:text-[18px] font-semibold">{project.title}</h3>
           <p className="text-[#71717a] text-[12px] mt-0.5">{project.location}</p>
         </div>
-        <button onClick={onClose}
-          className="w-10 h-10 border border-[#27272a] hover:border-[#b91c1c] flex items-center justify-center text-[#a1a1aa] hover:text-white transition-all duration-200">
-          <X size={16} />
-        </button>
+        <div className="flex items-center gap-2">
+          <button onClick={rotate} title="Rotar imagen"
+            className="w-10 h-10 border border-[#27272a] hover:border-[#b91c1c] flex items-center justify-center text-[#a1a1aa] hover:text-white transition-all duration-200">
+            <RotateCw size={16} />
+          </button>
+          <button onClick={onClose}
+            className="w-10 h-10 border border-[#27272a] hover:border-[#b91c1c] flex items-center justify-center text-[#a1a1aa] hover:text-white transition-all duration-200">
+            <X size={16} />
+          </button>
+        </div>
       </div>
 
       <div className="flex-1 flex items-center justify-center px-4 md:px-20 py-4 md:py-6 relative overflow-hidden"
@@ -120,6 +130,13 @@ export function Lightbox({ project, onClose }: { project: Project; onClose: () =
           <motion.img key={current} src={project.images[current]} alt={`${project.title} ${current + 1}`}
             initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}
             transition={{ duration: 0.3, ease }}
+            style={{
+              imageOrientation: "from-image",
+              transform: `rotate(${rotation}deg)`,
+              transition: "transform 0.3s ease",
+              maxHeight: rotation % 180 !== 0 ? "70vw" : undefined,
+              maxWidth: rotation % 180 !== 0 ? "70vh" : undefined,
+            }}
             className="max-h-full max-w-full object-contain" />
         </AnimatePresence>
         <button onClick={prev}
@@ -137,7 +154,7 @@ export function Lightbox({ project, onClose }: { project: Project; onClose: () =
         {project.images.map((img, i) => (
           <button key={i} onClick={() => setCurrent(i)}
             className={`w-12 h-12 md:w-16 md:h-16 flex-shrink-0 overflow-hidden border-2 transition-all duration-200 ${i === current ? "border-[#b91c1c] opacity-100" : "border-transparent opacity-40 hover:opacity-70"}`}>
-            <img src={img} alt="" className="w-full h-full object-cover" />
+            <img src={img} alt="" className="w-full h-full object-cover" style={{ imageOrientation: "from-image" }} />
           </button>
         ))}
         <span className="text-[#71717a] text-[11px] tracking-[0.2em] ml-2 flex-shrink-0">{current + 1} / {total}</span>
@@ -166,7 +183,8 @@ export default function ProjectsSection() {
               className="group bg-[#0a0a0a] overflow-hidden cursor-pointer">
               <div className="aspect-[4/3] overflow-hidden relative">
                 <img src={p.cover} alt={p.title}
-                  className="w-full h-full object-cover opacity-75 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500" />
+                  className="w-full h-full object-cover opacity-75 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500"
+                  style={{ imageOrientation: "from-image" }} />
                 <div className="absolute inset-0 bg-[#0a0a0a]/0 group-hover:bg-[#0a0a0a]/30 transition-all duration-300 flex items-center justify-center">
                   <span className="opacity-0 group-hover:opacity-100 transition-opacity duration-300 border border-white text-white text-[10px] tracking-[0.2em] uppercase px-3 py-1.5">
                     View Gallery

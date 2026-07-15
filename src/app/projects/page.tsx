@@ -33,7 +33,8 @@ export default function ProjectsPage() {
               className="group bg-[#0a0a0a] overflow-hidden cursor-pointer">
               <div className="aspect-[4/3] overflow-hidden relative">
                 <img src={p.cover} alt={p.title}
-                  className="w-full h-full object-cover opacity-75 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500" />
+                  className="w-full h-full object-cover opacity-75 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500"
+                  style={{ imageOrientation: "from-image" }} />
                 <div className="absolute inset-0 bg-[#0a0a0a]/0 group-hover:bg-[#0a0a0a]/30 transition-all duration-300 flex items-center justify-center">
                   <span className="opacity-0 group-hover:opacity-100 transition-opacity duration-300 border border-white text-white text-[11px] tracking-[0.2em] uppercase px-4 py-2">
                     View Gallery
